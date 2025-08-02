@@ -54,11 +54,60 @@ exports.listProductsFromCategory = async (req, res) => {
     if (!category) {
       return res.status(400).json({ message: 'Category is required' });
     }
+    
+    const productsFromDB = await Product.find({ category });
+    const products = productsFromDB.map(p => {
+      const productObject = p.toObject();
 
-    const products = await Product.find({ category: category.trim() });
+      if (productObject.image && productObject.image.data) {
+        try {
+          // Convert MongoDB Binary to Buffer
+          const imageBuffer = productObject.image.data.buffer || productObject.image.data;
+          const imageBase64 = imageBuffer.toString('base64');
+          
+          // Create the data URL
+          const contentType = productObject.image.contentType || 'image/png';
+          productObject.imageUrl = `data:${contentType};base64,${imageBase64}`;
+        } catch (imageError) {
+          console.error('Error processing image:', imageError);
+          productObject.imageUrl = '';
+        }
+      } else {
+        productObject.imageUrl = ''; 
+      }
+      
+      delete productObject.image; 
+
+      productObject.id = productObject._id;
+      delete productObject._id;
+
+      return productObject;
+    });
 
     res.status(200).json({ products });
   } catch (err) {
+    console.error('Server error:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+exports.getProductImage = async (req, res) => {
+  try {
+    const { productId } = req.params;
+    
+    const product = await Product.findById(productId);
+    
+    if (!product || !product.image || !product.image.data) {
+      return res.status(404).json({ message: 'Image not found' });
+    }
+    
+    const imageBuffer = product.image.data.buffer || product.image.data;
+    const contentType = product.image.contentType || 'image/png';
+    
+    res.set('Content-Type', contentType);
+    res.send(imageBuffer);
+  } catch (err) {
+    console.error('Error serving image:', err);
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 };

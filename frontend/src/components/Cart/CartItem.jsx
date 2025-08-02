@@ -1,10 +1,14 @@
 import React from 'react';
-import { useCart } from '../../context/CartContext';
+import { useDispatch } from 'react-redux';
+import { updateQuantity, removeFromCart } from '../../features/cart/cartSlice';
 import { Plus, Minus, Trash2 } from 'lucide-react';
 
 const CartItem = ({ item }) => {
-  const { updateQuantity, removeFromCart } = useCart();
-  const { id, name, price, imageUrl, quantity } = item;
+  const dispatch = useDispatch();
+  
+  // The 'item' from the Redux store now has a nested structure
+  const { productId, quantity } = item;
+  const { _id, name, price, imageUrl } = productId;
 
   return (
     <div className="flex flex-col sm:flex-row gap-4">
@@ -14,12 +18,16 @@ const CartItem = ({ item }) => {
         <div className="mt-4 flex flex-col sm:flex-row justify-between items-start sm:items-center">
           {/* Quantity Controls */}
           <div className="flex items-center border rounded-full p-1 gap-2 mb-4 sm:mb-0">
-            <button onClick={() => updateQuantity(id, -1)} className="p-1 rounded-full hover:bg-gray-200"><Minus className="w-4 h-4"/></button>
+            <button onClick={() => dispatch(updateQuantity({ productId: _id, amount: -1 }))} className="p-1 rounded-full hover:bg-gray-200">
+              <Minus className="w-4 h-4"/>
+            </button>
             <span className="font-bold w-6 text-center">{quantity}</span>
-            <button onClick={() => updateQuantity(id, 1)} className="p-1 rounded-full hover:bg-gray-200"><Plus className="w-4 h-4"/></button>
+            <button onClick={() => dispatch(updateQuantity({ productId: _id, amount: 1 }))} className="p-1 rounded-full hover:bg-gray-200">
+              <Plus className="w-4 h-4"/>
+            </button>
           </div>
           {/* Remove Button */}
-          <button onClick={() => removeFromCart(id)} className="text-red-600 hover:text-red-800 flex items-center gap-1 text-sm">
+          <button onClick={() => dispatch(removeFromCart(_id))} className="text-red-600 hover:text-red-800 flex items-center gap-1 text-sm">
             <Trash2 className="w-4 h-4"/> Remove
           </button>
         </div>

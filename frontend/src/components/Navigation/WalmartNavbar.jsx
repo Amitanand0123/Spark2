@@ -1,19 +1,24 @@
 import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Search, ShoppingCart, Heart, User, Menu, ChevronDown, MapPin, X } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
-import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const WalmartNavbar = () => {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const { cartTotalItems, cartSubtotal } = useCart();
-  const { isLoggedIn, user } = useAuth();
 
+  // Get auth and cart state from Redux
+  const { isLoggedIn, user } = useSelector((state) => state.auth);
+  const { items: cartItems } = useSelector((state) => state.cart);
+  
+  // Calculate cart totals
+  const cartTotalItems = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const cartSubtotal = cartItems.reduce((total, item) => total + item.productId.price * item.quantity, 0);
 
   const handleSearch = (e) => {
     e.preventDefault();
+    // This can be wired to a search feature in the future
     console.log('Searching for:', searchQuery);
   };
 
@@ -26,6 +31,7 @@ const WalmartNavbar = () => {
       {/* Top Section */}
       <div className="w-full px-4 sm:px-6 lg:px-8 h-24 pt-4">
         <div className="flex items-center gap-4 h-16 justify-between">
+          {/* --- Left, Center, and Right sections remain the same --- */}
           {/* Left Section - Logo and Location */}
           <div className="flex items-center space-x-4 gap-4">
             {/* Walmart Logo */}
@@ -64,7 +70,7 @@ const WalmartNavbar = () => {
               </button>
             </div>
           </div>
-
+          
           {/* Right Section - User Actions */}
           <div className="flex items-center space-x-4 justify-between w-[22rem]">
             {/* Reorder */}
@@ -76,36 +82,39 @@ const WalmartNavbar = () => {
               </div>
             </div>
 
-            {/* Sign In */}
+            {/* Sign In / User Info */}
             <div className="hidden lg:flex flex-row items-center cursor-pointer hover:underline transition-colors gap-2">
-              {
-                isLoggedIn && user ? (
-                  <div>
-                    <User className="w-6 h-6" />
+              {isLoggedIn && user ? (
+                <>
+                  <User className="w-6 h-6" />
+                  <div className='flex flex-col'>
+                    <span className="text-lg mt-1">{user.name}</span>
+                    <span className="text-lg text-white font-bold">Account</span>
                   </div>
-                ) : (
-                  <div className='flex flex-row gap-2'>
-                    <User className="w-6 h-6 mt-4" />
-                    <div className='flex flex-col'>
-                      <span className="text-lg mt-1">Sign In</span>
-                      <span className="text-lg text-white font-bold">Account</span>
-                    </div>
+                </>
+              ) : (
+                <div className='flex flex-row gap-2'>
+                  <User className="w-6 h-6 mt-4" />
+                  <div className='flex flex-col'>
+                    <span className="text-lg mt-1" onClick={() => navigate('/login')}>Sign In</span>
+                    <span className="text-lg text-white font-bold">Account</span>
                   </div>
-                )
-              }
-              
+                </div>
+              )}
             </div>
 
             {/* Cart */}
             <div className="relative flex flex-col items-center cursor-pointer hover:underline transition-colors top-2">
-              <div className="relative">
-                <ShoppingCart className="w-6 h-6" onClick={() => navigate('/cart')} />
-                <span className="absolute -top-2 -right-2 bg-yellow-400 text-blue-600 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                  {cartTotalItems}
-                </span>
+              <div className="relative cursor-pointer" onClick={() => navigate('/cart')}>
+                <ShoppingCart className="w-6 h-6"/>
+                {cartTotalItems > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-yellow-400 text-blue-600 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    {cartTotalItems}
+                  </span>
+                )}
               </div>
               <span className="text-lg mt-1 hidden sm:block">
-                {cartSubtotal ? `$${cartSubtotal.toFixed(2)}` : '0.00'}
+                ${cartSubtotal.toFixed(2)}
               </span>
             </div>
 
@@ -119,8 +128,7 @@ const WalmartNavbar = () => {
           </div>
         </div>
       </div>
-
-      {/* Bottom Section - Navigation Links */}
+      {/* --- Bottom Section and Mobile Menu remain the same --- */}
       <div className="bg-[#F0F5FF] border-t border-blue-500 text-blue-900 justify-between h-16 pt-1">
         <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="hidden md:flex items-center h-12 space-x-8">
@@ -155,59 +163,6 @@ const WalmartNavbar = () => {
           </div>
         </div>
       </div>
-
-      {/* Mobile Menu */}
-      {isMenuOpen && (
-        <div className="md:hidden bg-blue-700 border-t border-blue-500">
-          <div className="px-4 py-4 space-y-4">
-            {/* Mobile Location */}
-            <div className="flex items-center space-x-2 bg-blue-800 px-3 py-2 rounded-lg">
-              <MapPin className="w-4 h-4" />
-              <div className="text-lg">
-                <div className="font-medium">Pickup or delivery?</div>
-                <div className="text-blue-200 text-xs">Sacramento, 95829</div>
-              </div>
-            </div>
-
-            {/* Mobile User Actions */}
-            <div className="flex justify-around py-4 border-b border-blue-500">
-              <div className="flex flex-col items-center">
-                <Heart className="w-6 h-6" />
-                <span className="text-xs mt-1">Reorder</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <User className="w-6 h-6" />
-                <span className="text-xs mt-1">Sign In</span>
-              </div>
-            </div>
-
-            {/* Mobile Navigation Links */}
-            <div className="space-y-3  bg-blue-100">
-              <div className="flex items-center space-x-2 py-2">
-                <Menu className="w-4 h-4" />
-                <span className="font-medium">Departments</span>
-              </div>
-              <div className="flex items-center space-x-2 py-2">
-                <span className="font-medium">Services</span>
-              </div>
-              <div className="space-y-2 pl-6">
-                <div className="py-1"><a href="#" className="hover:underline">Get it Fast</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">New Arrivals</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Deals</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Dinner Made Easy</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Pharmacy Delivery</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Trending</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Back to School</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">My Items</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Auto Service</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Only at Walmart</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Registry</a></div>
-                <div className="py-1"><a href="#" className="hover:underline">Walmart+</a></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </nav>
   );
 };

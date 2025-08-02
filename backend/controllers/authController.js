@@ -28,8 +28,8 @@ exports.register = async (req, res) => {
     // Generate JWT token
     const token = jwt.sign(
       { userId: user._id, email: user.email },
-      'your_jwt_secret', // Replace with your secret in production
-      { expiresIn: '1d' }
+      process.env.JWT_KEY, // Replace with your secret in production
+      { expiresIn: '7d' }
     );
 
     // Set token in cookie
@@ -66,7 +66,7 @@ exports.login = async (req, res) => {
     // Generate JWT token
     const token = jwt.sign(
       { userId: user._id, email: user.email },
-      'your_jwt_secret', // Replace with your secret in production
+      process.env.JWT_KEY, // Replace with your secret in production
       { expiresIn: '1d' }
     );
 

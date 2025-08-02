@@ -1,24 +1,18 @@
 import React from 'react';
-import { usePool } from '../../context/PoolContext';
+import { useDispatch, useSelector } from 'react-redux';
+import ConfirmationModal from '../shared/ConfirmationModal';
+import { openPoolCreationModal } from '../../features/pool/poolSlice';
 import { HiOutlineUserGroup } from 'react-icons/hi';
 
 const PoolingOptIn = () => {
-    const poolContext = usePool();
-    console.log('PoolingOptIn - Context:', poolContext);
-    const { 
-        requestPooling = () => console.log('requestPooling not found'), 
-        isLoading = false 
-    } = poolContext || {};
-    const handleClick = () => {
-        console.log('Button clicked!');
-        console.log('requestPooling function:', requestPooling);
-        console.log('isLoading:', isLoading);
-        if (typeof requestPooling === 'function') {
-            console.log('Calling requestPooling...');
-            requestPooling();
-        } else {
-            console.error('requestPooling is not a function:', typeof requestPooling);
-        }
+    const dispatch = useDispatch();
+    // We now get loading state from the modalStep
+    const { modalStep } = useSelector((state) => state.pool);
+    const isLoading = modalStep === 'loading';
+
+    // This handler now just opens the form modal
+    const handlePoolRequest = () => {
+        dispatch(openPoolCreationModal());
     };
 
     return (
@@ -26,16 +20,17 @@ const PoolingOptIn = () => {
             <HiOutlineUserGroup className="h-12 w-12 text-walmart-blue" />
             <div className="flex-grow text-center md:text-left">
                 <h3 className="font-bold text-lg">Opt for Order Pooling & Save!</h3>
-                <p className="text-sm text-gray-700">Group your order with neighbors to save on fees and reduce delivery emissions. We'll find a match for you.</p>
+                <p className="text-sm text-gray-700">Group your order with neighbors to save on fees and reduce delivery emissions.</p>
             </div>
             <button
-                onClick={handleClick}
+                onClick={handlePoolRequest}
                 disabled={isLoading}
                 className="w-full md:w-auto px-6 py-2 rounded-full font-bold text-white bg-yellow-500 hover:bg-walmart-blue-hover transition-colors disabled:bg-gray-400"
             >
-                {isLoading ? 'Finding Pool...' : 'Find a Pool'}
+                {isLoading ? 'Checking...' : 'Find or Create a Pool'}
             </button>
         </div>
+        // The old ConfirmationModal is no longer needed here
     );
 };
 

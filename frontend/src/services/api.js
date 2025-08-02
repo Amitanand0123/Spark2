@@ -1,13 +1,16 @@
-import axios from "axios";
+import axios from 'axios';
+import { store } from '../app/store';
 
+const api = axios.create({
+  baseURL: 'http://localhost:3000/api', 
+});
 
-const API = axios.create({ baseURL: "http://localhost:3001" });
+api.interceptors.request.use((config) => {
+  const token = store.getState().auth.token;
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
-export const findOrCreatePool = (userData) => {
-  console.log("Sending user data to backend:", userData);
-  return new Promise(resolve => {
-    setTimeout(() => {
-        resolve({ data: { success: true, poolId: "pool_123xyz" } });
-    }, 500);
-  });
-};
+export default api;

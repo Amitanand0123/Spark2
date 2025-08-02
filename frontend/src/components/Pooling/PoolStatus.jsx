@@ -1,31 +1,38 @@
 import React from 'react';
-import usePool from '../../context/usePool';
+import { useSelector, useDispatch } from 'react-redux';
+import { cancelPooling } from '../../features/pool/poolSlice';
 import CountdownTimer from './CountdownTimer';
 import PoolingMap from './PoolingMap';
 
 const PoolStatus = () => {
-    const { poolDetails, cancelPooling } = usePool();
+    const dispatch = useDispatch();
+    const { poolDetails } = useSelector((state) => state.pool);
 
+    // If for some reason this renders without details, show nothing.
     if (!poolDetails) return null;
 
-    const { members, itemTypes, eta, expiresAt, isConfirmed } = poolDetails;
-
+    const handleCancelPooling = () => {
+        dispatch(cancelPooling());
+    };
+    
+    const { members = [], itemTypes = [], eta = 'Not available', expiresAt, isConfirmed = false } = poolDetails;
+    
+    // This is now ONLY the success UI.
     return (
         <div className="border-2 border-green-500 rounded-lg p-4 bg-green-50">
-            <div className="flex justify-between items-start">
+            <div className="flex justify-between items-start mb-4">
                 <div>
                     <h3 className="font-bold text-lg text-green-800">You're in a delivery pool!</h3>
                     <p className="text-sm text-green-700">Your order is grouped to save time and emissions.</p>
                 </div>
                 {!isConfirmed && (
-                    <button onClick={cancelPooling} className="text-sm text-gray-500 hover:text-red-600 hover:underline">
+                    <button onClick={handleCancelPooling} className="text-sm text-gray-500 hover:text-red-600 hover:underline">
                         Leave Pool
                     </button>
                 )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                {/* Left Side: Details */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-4">
                     <div>
                         <h4 className="font-bold text-sm">Pool closes in:</h4>
@@ -39,22 +46,11 @@ const PoolStatus = () => {
                         <h4 className="font-bold text-sm">Item Categories</h4>
                         <p className="text-sm">{itemTypes.join(', ')}</p>
                     </div>
-                     <div>
-                        <h4 className="font-bold text-sm">Estimated Delivery</h4>
-                        <p className="text-sm">{eta}</p>
-                    </div>
                 </div>
-
-                {/* Right Side: Map */}
                 <div className="w-full h-48 rounded-lg overflow-hidden border">
                     <PoolingMap />
                 </div>
             </div>
-             {isConfirmed && (
-                <div className="mt-4 p-2 bg-green-200 text-green-900 font-bold text-center rounded-md">
-                    Pool Confirmed! Your order is locked and will be delivered soon.
-                </div>
-            )}
         </div>
     );
 };

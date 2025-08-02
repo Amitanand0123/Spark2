@@ -59,7 +59,7 @@ const HomePage = () => {
 
           {/* Left Column - Floor Care */}
           <div className="col-span-1 md:col-span-1 lg:col-span-1">
-            <DealLinkCard to="/deals/floor-care">
+            <DealLinkCard to="/deals/floorcare">
               <CategoryCard 
                 title="Floor care up to"
                 subtitle="35% off"
@@ -85,7 +85,7 @@ const HomePage = () => {
 
           {/* Bottom Row - Jewelry & Watches */}
           <div className="col-span-1 md:col-span-1 lg:col-span-1">
-            <DealLinkCard to="/deals/jewelry">
+            <DealLinkCard to="/deals/jewelery">
               <CategoryCard 
                 title="Jewelry & watches"
                 subtitle="up to 65% off"
